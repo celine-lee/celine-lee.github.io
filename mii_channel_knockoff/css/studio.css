@@ -1,0 +1,264 @@
+:root{
+  --ink:#33383c;
+  --rail-a:#b9c2c2; --rail-b:#96a1a1;      /* grey tab trough */
+  --btn-a:#ffffff;  --btn-b:#dde2e2;        /* white plastic buttons */
+  --btn-line:#7f8c8c;
+  --accent:#d97a45; --accent-lt:#eda072; --accent-d:#a9521c;
+  --tray:#c6d3d8; --tray-b:#b3c3c9; --tray-line:#8fa0a6;
+  --tile-line:#94a3a8;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:#ccd4d4;
+  color:var(--ink);
+  font-family:"Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;font-size:14px;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:1180px;margin:0 auto;padding:16px 16px 40px}
+
+/* ---------- tab rail, sitting on the content board ---------- */
+.board{
+  border-radius:var(--r);overflow:hidden;
+  background:#eef3f4;                       /* open space the Mii stands in */
+  border:1px solid #a1adae;
+  box-shadow:0 7px 20px rgba(28,44,50,.17);
+}
+.railwrap{background:var(--rail-a);padding:0 6px;border-bottom:1px solid #97a4a4}
+.tabs{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:1 1 0;min-width:64px;height:56px;
+  border-radius:0 0 10px 10px;
+  display:grid;place-items:center;color:#48545a;
+  background:#e4eaea;
+  border:1px solid #a4afaf;border-top:none;
+  transition:background .12s, color .12s;
+}
+.tab svg{width:32px;height:32px;stroke-width:1.8}
+.tab:hover{background:#f1f5f5;color:#2f383c}
+.tab.on{color:#fff;background:var(--accent);border-color:var(--accent-d)}
+
+/* ---------- layout ---------- */
+main{display:grid;grid-template-columns:minmax(268px,330px) 1fr;gap:10px;padding:10px;align-items:start}
+@media (max-width:880px){main{grid-template-columns:1fr}}
+
+/* ---------- preview ---------- */
+.stage{
+  padding:0;position:sticky;top:16px;background:none;border:0;
+}
+.stage-art{
+  background:none;border:0;overflow:visible;
+}
+#mii{display:block;width:100%;height:clamp(300px,48vh,436px)}
+.stage-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.stage-bar .iconbtn{flex:none}
+.iconbtn{
+  width:46px;height:44px;flex:none;border-radius:10px;display:grid;place-items:center;color:#3b4145;
+  background:#f2f5f5;border:1px solid #a4afaf;
+  transition:background .12s;
+}
+.iconbtn svg{width:25px;height:25px}
+.iconbtn:hover{background:#fff}
+.iconbtn:active{background:#e2e8e8}
+.iconbtn.go{
+  color:#fff;border-color:var(--accent-d);background:var(--accent);
+}
+
+/* ---------- options tray ---------- */
+.panel{
+  border-radius:var(--r);overflow:hidden;min-height:484px;
+  background:var(--tray);border:1px solid #9aabb1;
+  box-shadow:0 5px 14px rgba(28,44,50,.15);
+}
+.tray{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;padding:10px}
+.tray--full{grid-template-columns:1fr}
+.side-stack{display:grid;gap:11px;align-content:start}
+@media (max-width:900px){.tray{grid-template-columns:1fr}}
+.tray-main{min-width:0;display:grid;gap:9px}
+.tray-side{min-width:0}
+
+/* sub-category switch, as on the Wii */
+.subs{display:flex;gap:6px}
+.sub{
+  flex:1;height:48px;border-radius:10px;display:grid;place-items:center;color:#3b4145;
+  background:#f2f5f5;border:1px solid #a4afaf;transition:background .12s;
+}
+.sub svg{width:27px;height:27px}
+.sub:hover{background:#fff}
+.sub.on{color:#fff;border-color:var(--accent-d);background:var(--accent)}
+
+.box{
+  background:#e9eeee;border:1px solid #adb8b9;border-radius:10px;padding:8px;
+}
+.pager{display:flex;align-items:center;gap:4px}
+.pager .grid{flex:none;grid-template-columns:repeat(2,104px);gap:7px}
+.pg{
+  flex:none;width:32px;padding:0;display:grid;place-items:center;
+  background:none;border:0;box-shadow:none;color:var(--accent);
+  transition:color .12s, transform .1s;
+}
+.pg svg{width:28px;height:28px}
+.pg:hover{color:var(--accent-d);transform:scale(1.12)}
+.pg:active{transform:scale(.96)}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:#fff;border:1px solid #adb8b9}
+.dot.on{background:var(--accent);border-color:var(--accent-d)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,96px));gap:8px}
+.tile{
+  position:relative;aspect-ratio:1;padding:0;border-radius:9px;overflow:hidden;
+  background:#fff;border:1px solid #adb8b9;
+  display:grid;place-items:center;transition:border-color .12s, background .12s;
+}
+.tile svg{width:100%;height:100%;display:block}
+.tile:hover{border-color:var(--accent)}
+.tile.on{border-color:var(--accent-d);background:var(--accent)}
+
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,40px);gap:5px;justify-content:start}
+.sw{
+  aspect-ratio:1;border-radius:6px;border:1px solid rgba(0,0,0,.3);padding:0;
+  transition:transform .1s;
+}
+.sw.wheel{
+  position:relative;overflow:hidden;cursor:pointer;
+  background:conic-gradient(#e5484d,#e2a336,#e5d94d,#5ec26a,#3aa7c9,#5b6ad4,#a457d6,#e5484d);
+}
+.sw.wheel input{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);
+  opacity:0;border:0;padding:0;cursor:pointer}
+.sw:hover{transform:scale(1.25)}
+.sw.on{box-shadow:0 0 0 1px #fff, 0 0 0 2.5px var(--accent)}
+
+/* ---------- icon-capped sliders ---------- */
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:14px 10px}
+.sliders.big{grid-template-columns:1fr;gap:18px}
+.sliders.big .slider{padding:22px 20px;gap:18px;border-radius:14px}
+.sliders.big .cap{width:40px;height:40px;opacity:1;color:#42504f}
+.sliders.big input[type=range]{height:24px;border-radius:12px}
+.sliders.big input[type=range]::-webkit-slider-thumb{width:24px;height:48px;border-radius:9px}
+.sliders.big input[type=range]::-moz-range-thumb{width:22px;height:46px;border-radius:9px}
+.slider{
+  display:flex;align-items:center;gap:12px;padding:14px 13px;border-radius:11px;
+  background:#e9eeee;border:1px solid #adb8b9;
+}
+.slider .cap{flex:none;width:26px;height:26px;display:grid;place-items:center;color:#4d5a5e;opacity:.9}
+.slider .cap svg{width:100%;height:100%}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;flex:1;min-width:0;height:17px;border-radius:9px;
+  background:linear-gradient(90deg, rgba(217,122,69,.38) var(--p,50%), #fff var(--p,50%));
+  border:1px solid #adb8b9;outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:17px;height:34px;border-radius:7px;cursor:grab;
+  background:var(--accent);border:1px solid var(--accent-d);transition:transform .1s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scaleY(1.06)}
+input[type=range]::-moz-range-thumb{
+  width:15px;height:32px;border-radius:7px;cursor:grab;
+  background:var(--accent);border:1px solid var(--accent-d);
+}
+
+/* ---------- Mii info page ---------- */
+.profile{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;align-items:start}
+.pf{
+  border-radius:14px;padding:11px 13px 13px;
+  background:#e8e6e1;border:1px solid #bab4ab;
+}
+.pf .lab{
+  display:block;text-align:center;margin-bottom:8px;
+  font-size:15px;font-weight:800;letter-spacing:.015em;color:#8b8379;
+  text-shadow:0 1px 0 rgba(255,255,255,.95);
+}
+.s1{grid-column:span 1}.s3{grid-column:span 3}.s5{grid-column:span 5}
+.pf--fill{align-self:stretch;display:flex;flex-direction:column}
+.pf--fill .field{flex:1}
+.pf--fill .fav-btn{flex:none}
+@media (max-width:620px){.s1,.s3,.s5{grid-column:span 6}}
+.field{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:44px;padding:9px 14px;border-radius:11px;
+  font-size:18px;font-weight:700;color:#495450;text-align:center;
+  background:#f4f2ee;border:1px solid #b6b0a7;
+}
+input.field, select.field{-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+input.field:focus, select.field:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(217,122,69,.3)}
+button.field{cursor:pointer;transition:filter .12s}
+button.field:hover{background:#fbfaf8}
+button.field:active{background:#e8e5e0}
+.fav-btn{width:46px;height:46px;min-height:46px;padding:0;margin:0 auto;color:#c99a12;flex:none}
+.fav-btn .star{display:grid;place-items:center;width:27px;height:27px;opacity:0;transition:opacity .12s}
+.fav-btn.on .star{opacity:1}
+.fav-btn svg{width:27px;height:27px}
+.fav-btn.on{background:#f7e9b4;border-color:#c9b45f;color:#b8890c}
+.bday{display:flex;align-items:center;gap:6px}
+.bday .field{padding:7px 6px}
+.bday .slash{font-weight:800;font-size:18px;color:#9a938a;flex:none}
+.favgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:270px;margin:0 auto}
+.fav{
+  aspect-ratio:1;border-radius:5px;border:1px solid rgba(0,0,0,.3);padding:0;cursor:pointer;
+  transition:transform .1s;
+}
+.fav:hover{transform:scale(1.12)}
+.fav.on{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--accent)}
+
+/* ---------- icon toggles ---------- */
+.toggles{display:flex;flex-wrap:wrap;gap:6px}
+.toggle{
+  width:54px;height:46px;border-radius:10px;display:grid;place-items:center;color:#3b4145;
+  background:#f2f5f5;border:1px solid #a4afaf;transition:background .12s;
+}
+.toggle svg{width:26px;height:26px}
+.toggle:hover{background:#fff}
+.toggle.on{color:#fff;border-color:var(--accent-d);background:var(--accent)}
+
+/* ---------- plaza toast ---------- */
+.toast{
+  margin:8px auto 0;width:fit-content;max-width:100%;
+  padding:6px 12px;border-radius:999px;
+  font-size:12.5px;font-weight:700;color:#fff;background:rgba(58,70,75,.9);
+  opacity:0;transform:translateY(-4px);transition:opacity .18s, transform .18s;
+}
+.toast:empty{padding:0}
+.toast.on{opacity:1;transform:none}
+
+/* ---------- send-to-plaza panel ---------- */
+.scrim{
+  position:fixed;inset:0;z-index:20;display:none;place-items:center;
+  background:rgba(38,48,52,.42);padding:20px;
+}
+.scrim.on{display:grid}
+.sendcard{
+  width:min(430px,100%);border-radius:16px;padding:15px 17px 17px;
+  background:#eef3f4;border:1px solid #a1adae;
+  box-shadow:0 12px 34px rgba(28,44,50,.3);text-align:center;
+}
+.sendcard h2{margin:0 0 3px;font-size:16px}
+.sendcard p{margin:0 0 10px;font-size:13px;line-height:1.45;color:#667175}
+.sendcard textarea{
+  width:100%;height:132px;resize:vertical;padding:9px 11px;
+  border:1px solid #a4afaf;border-radius:9px;background:#fff;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;
+  line-height:1.4;color:#3b4449;white-space:pre;
+}
+.sendcard textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(217,122,69,.3)}
+.sendrow{display:flex;gap:8px;margin-top:10px}
+.sendrow button{
+  flex:1;padding:10px 12px;border-radius:10px;font-weight:700;
+  background:#f2f5f5;border:1px solid #a4afaf;transition:background .12s;
+  display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+}
+.sendrow button svg{width:17px;height:17px;flex:none}
+.sendrow button:hover{background:#fff}
+.sendrow .go{color:#fff;background:var(--accent);border-color:var(--accent-d)}
+.sendrow .go:hover{background:var(--accent-lt)}
+/* once the postbox has taken the Mii — or refused it — there is nothing to copy */
+.sendcard.sent #sendCode, .sendcard.sent #sendCopy,
+.sendcard.plain #sendCode, .sendcard.plain #sendCopy,
+.sendcard.sending #sendCode, .sendcard.sending #sendCopy{display:none}
+.sendcard.sending #sendDone{opacity:.55;pointer-events:none}
+.sendlink{margin:2px 0 0;font-size:13px}
+.sendlink:empty{display:none}
+.sendlink a{color:var(--accent-d);font-weight:700}
