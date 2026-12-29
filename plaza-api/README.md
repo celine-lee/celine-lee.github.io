@@ -26,7 +26,7 @@ Visitors need no GitHub account, which is the whole reason this exists.
    | `GITHUB_BASE` | `main` |
    | `ALLOWED_ORIGIN` | `https://celine-lee.github.io` |
 
-4. **Point the studio at it.** In `mii_channel_knockoff/mii.js`, set
+4. **Point the studio at it.** In `mii_channel_knockoff/mii/roster.js`, set
 
    ```js
    const PLAZA_API = 'https://your-project.vercel.app/api/submit';

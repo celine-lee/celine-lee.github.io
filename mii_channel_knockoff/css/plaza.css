@@ -1,0 +1,54 @@
+:root{
+  --ink:#33383c;
+  --accent:#d97a45; --accent-d:#a9521c;
+  --floor:#ded9cd;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;overflow:hidden;
+  background:var(--floor);
+  color:var(--ink);
+  font-family:"Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;font-size:14px;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+
+#stage{position:fixed;inset:0;overflow:hidden;background:var(--floor);touch-action:none}
+#floor,#crowd{position:absolute;inset:0;width:100%;height:100%;display:block}
+#crowd .mii{cursor:grab}
+#crowd .mii.carried{cursor:grabbing}
+#stage.carrying{cursor:grabbing}
+
+/* The one control on the page: back to the Mii creator. A plain link, so it
+   works even if the script never runs. */
+.back, .whistle{
+  position:fixed;z-index:5;
+  text-decoration:none;cursor:pointer;
+  width:60px;height:60px;padding:0;border-radius:50%;
+  display:grid;place-items:center;color:#5b666b;
+  background:rgba(255,255,255,.82);border:1px solid rgba(120,132,136,.5);
+  box-shadow:0 3px 10px rgba(40,52,58,.18);
+  transition:background .12s, transform .1s, color .12s;
+}
+.back{left:18px;top:18px}
+.whistle{right:18px;bottom:18px}
+.back svg, .whistle svg{width:32px;height:32px}
+.back:hover, .whistle:hover{background:#fff;color:#333a3d}
+.back:active, .whistle:active{transform:scale(.94)}
+/* held down for as long as the crowd is falling in */
+.whistle.on{background:var(--accent);border-color:var(--accent-d);color:#fff}
+.whistle.on:hover{background:var(--accent)}
+.whistle[disabled]{cursor:default}
+
+/* ---------- nameplate ---------- */
+.plate{
+  position:absolute;z-index:4;pointer-events:none;
+  transform:translate(-50%,-100%);
+  padding:4px 11px;border-radius:999px;white-space:nowrap;
+  font-size:13px;font-weight:800;letter-spacing:.01em;color:#3b4449;
+  background:rgba(255,255,255,.94);border:1px solid rgba(120,132,136,.5);
+  box-shadow:0 2px 7px rgba(40,52,58,.2);
+  opacity:0;transition:opacity .14s;
+}
+.plate.on{opacity:1}
