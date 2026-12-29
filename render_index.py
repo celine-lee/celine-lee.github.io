@@ -119,10 +119,10 @@ html_output = """<html>
           </td>
         </tr>
         <tr>
-          <td>I am a researcher at <a href="https://ashler.com">Ashler</a>. We are an applied research lab building for AEC and the physical world.</td>
+          <td>I am a researcher at <a href="https://ashler.com">Ashler</a>. We build for AEC and the physical world.</td>
         </tr> 
         <tr>
-          <td>I earned my PhD from Cornell University, where I was advised by <a href="http://rush-nlp.com">Sasha Rush</a>. I have worked with fantastic teams at Google Deepmind, Figma AI, IBM TJ Watson, Intel Labs, and the University of Pennsylvania (advised by <a href="https://www.cis.upenn.edu/~danroth/">Dan Roth</a>). I devote energy to teaching and education; in Spring 2025, I was an Adjunct Instructor at the Mohamed Bin Zayed University of AI, and in Summer 2023 taught the Cornell's Break Through Tech Program.</td>
+          <td>I earned my PhD from Cornell University, where I was advised by <a href="http://rush-nlp.com">Sasha Rush</a>. I have worked with fantastic teams at Google Deepmind, Figma AI, IBM TJ Watson, Intel Labs, Harvard University, and the University of Pennsylvania (advised by <a href="https://www.cis.upenn.edu/~danroth/">Dan Roth</a>). I was previously an Adjunct Instructor at the Mohamed Bin Zayed University of AI and taught the Cornell's Break Through Tech Program.</td>
         </tr>
         <tr>
           <td><a href="https://scholar.google.com/citations?user=F27S1VcAAAAJ&hl=en">Google Scholar</a>.</td>
