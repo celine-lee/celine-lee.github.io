@@ -7,6 +7,7 @@ THUMBNAIL_WIDTH = 800
 THUMBNAIL_HEIGHT = 800
 
 library_contents = [
+    ("hot-cheeto-magnet/", f"{thumbnail_folder}/hot-cheeto-magnet.jpg", "Hot Cheeto Magnet"),
     ("https://medium.com/@celine.y.lee/trash-snake-752a69220d02", f"{thumbnail_folder}/trash-snake.png", "Trash Snake"),
     ("https://medium.com/@celine.y.lee/my-cornell-tech-2026-commencement-speech-d5635e13f77b", f"{thumbnail_folder}/grad_speech.JPG", "My Cornell Commencement Speech"),
     ("creatives/bookmarks.pdf", f"{thumbnail_folder}/bookmarks.png", "Bad Bookmarks"),

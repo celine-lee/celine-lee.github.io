@@ -1,0 +1,101 @@
+/* ═══════════ THE WHOLE PAGE ═══════════ */
+:root {
+  color-scheme: dark;
+  --bg: #0e0e10;
+  --ink: #f1efec;
+  --soft: #b3afa9;
+  --red: #f03a1c;
+  --edge: clamp(20px, 5vw, 72px); /* space at the left of the film */
+  --sans: Saira, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; color: var(--ink); background: var(--bg); font: 400 17px/1.5 var(--sans); overflow-x: clip; }
+h1, h2 { margin: 0; font: 400 1em/1.1 Michroma, "Eurostile Extended", Saira, Arial, sans-serif; text-wrap: balance; }
+h1 { font-size: clamp(34px, 6.4vw, 76px); }
+a { color: inherit; text-underline-offset: 4px; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ═══════════ THE FILM ═══════════ */
+#scroll { height: 1160vh; } /* magnet.js sets the exact length from its shot list */
+#stage {
+  --fg: var(--ink);
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; color: var(--fg);
+  touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+#stage:active { cursor: grabbing; }
+#stage.paper { --fg: #17181a; } /* while the drawing is up */
+#gl, #lines, #glow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#lines { stroke: var(--fg); stroke-width: 1.2; fill: none; }
+
+/* words */
+#title, .cap { position: absolute; left: var(--edge); top: max(28px, 7vh); pointer-events: none; }
+.cap, .lab { margin: 0; font-weight: 500; opacity: 0; }
+.cap { right: 20px; max-width: 17em; font-size: clamp(23px, 2.7vw, 36px); line-height: 1.22; text-wrap: balance; }
+.cap:not(.top) { top: auto; bottom: max(48px, 9vh); }
+.lab { position: absolute; left: 0; top: 0; width: max-content; max-width: 29vw; font-size: 16px; line-height: 1.2; text-align: center; pointer-events: none; }
+.lab.one { max-width: none; white-space: nowrap; }
+
+/* outlines on the photo, and the twinkle */
+#glow { fill: none; stroke-linejoin: round; }
+#glow polygon { vector-effect: non-scaling-stroke; stroke: #fff6d0; stroke-width: 4; }
+#glow .halo { stroke: #ffd23e; stroke-width: 16; filter: blur(5px); }
+#twinkle { fill: #fff; opacity: 0; transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 5px #fffbe0); }
+#twinkle.on { animation: twinkle 0.9s ease-in-out 0.15s; }
+@keyframes twinkle {
+  0% { opacity: 0; transform: scale(0) rotate(-35deg); }
+  40% { opacity: 1; transform: scale(1.15) rotate(8deg); }
+  60% { opacity: 1; transform: scale(0.95) rotate(14deg); }
+  100% { opacity: 0; transform: scale(0) rotate(60deg); }
+}
+
+/* the speaker */
+#key { position: absolute; right: clamp(8px, 2vw, 28px); bottom: clamp(8px, 2vw, 24px); width: 44px; height: 44px; padding: 9px; }
+#key svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#key .horn { fill: currentColor; }
+#key .gap { stroke: var(--bg); stroke-width: 5; }
+
+/* ═══════════ YOUR WRITING ═══════════ */
+#writing {
+  --text: 20px;       /* size of the writing */
+  --column: 680px;    /* width of the column */
+  --overhang: 100px;  /* how far a wrapped photo pokes out past the column on a big screen */
+  max-width: calc(var(--column) + 48px); margin: 0 auto; padding: 16vh 24px 4vh;
+  font: 400 var(--text)/1.62 Charter, Georgia, serif;
+}
+#writing::after { content: ""; display: block; clear: both; }
+#writing h2 { clear: both; margin: 2.6em 0 0.7em; font-size: clamp(22px, 2.6vw, 29px); line-height: 1.25; }
+#writing h2:first-child { margin-top: 0; }
+#writing p { margin: 0 0 1.35em; }
+#writing .poem { margin: 0 0 1.35em; white-space: pre-wrap; line-height: 1.5; }
+#writing blockquote { margin: 1.8em 0; padding: 0; font-size: 1.4em; line-height: 1.4; font-style: italic; text-wrap: balance; }
+#writing figure { clear: both; margin: 2em 0; }
+#writing img { display: block; width: 100%; height: auto; }
+#writing figcaption { margin-top: 10px; font: 400 15px/1.4 var(--sans); color: var(--soft); }
+#writing .wide { width: min(1040px, 100vw - 48px); margin-left: 50%; transform: translateX(-50%); }
+@media (min-width: 640px) { /* phones show wrapped photos full width instead */
+  #writing .left { float: left; width: 46%; margin: 0.4em 32px 1em 0; }
+  #writing .right { float: right; width: 46%; margin: 0.4em 0 1em 32px; }
+}
+@media (min-width: 940px) {
+  #writing .left { margin-left: calc(var(--overhang) * -1); width: calc(40% + var(--overhang)); }
+  #writing .right { margin-right: calc(var(--overhang) * -1); width: calc(40% + var(--overhang)); }
+}
+
+/* ═══════════ THE FRIDGE PHOTO AND ITS SPEC CARD ═══════════ */
+#photo { position: relative; clear: both; margin: 2em 0; }
+.spot { position: absolute; width: var(--w); height: 13%; padding: 0; transform: translate(-50%, -50%) rotate(var(--r)); border: 2.5px solid transparent; border-radius: 99px; cursor: default; }
+.spot:hover, .spot:focus-visible { border-color: #fff9; outline: none; }
+#sheet {
+  position: fixed; left: 0; top: 0; z-index: 9; width: min(290px, 100vw - 16px); margin: 0; padding: 8px 14px;
+  border: 1px solid #ffffff2e; border-radius: 10px; background: #0e0e10ee; box-shadow: 0 10px 30px #0009; font: 400 13px/1.35 var(--sans);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.15s, visibility 0.15s;
+}
+#sheet.on { opacity: 1; visibility: visible; }
+#sheet div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }
+#sheet div + div { border-top: 1px solid #3b3a3d; }
+#sheet dt { color: var(--soft); }
+#sheet dd { margin: 0; text-align: right; font-weight: 500; }
