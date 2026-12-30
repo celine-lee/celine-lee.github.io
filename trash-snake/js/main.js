@@ -29,11 +29,7 @@ const lineFor = (edge, style) =>
 
 function makeMap() {
   map = city.map = L.map('leaflet-map', { keyboard: false });
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
-    maxZoom: 20,
-    subdomains: 'abcd',
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
-  }).addTo(map);
+  map.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>');
   for (const edge of city.edges) lineFor(edge, { color: LOOK.street, weight: 1.5, opacity: 1 }).addTo(map);
   nearbyStreets = L.layerGroup().addTo(map);
 
