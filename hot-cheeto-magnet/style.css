@@ -5,13 +5,12 @@
   --ink: #f1efec;
   --soft: #b3afa9;
   --red: #f03a1c;
-  --edge: clamp(20px, 5vw, 72px); /* space at the left of the film */
+  --edge: clamp(20px, 5vw, 72px); /* space beside the captions */
   --sans: Saira, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; color: var(--ink); background: var(--bg); font: 400 17px/1.5 var(--sans); overflow-x: clip; }
-h1, h2 { margin: 0; font: 400 1em/1.1 Michroma, "Eurostile Extended", Saira, Arial, sans-serif; text-wrap: balance; }
-h1 { font-size: clamp(34px, 6.4vw, 76px); }
+h2 { margin: 0; font: 400 1em/1.1 Michroma, "Eurostile Extended", Saira, Arial, sans-serif; text-wrap: balance; }
 a { color: inherit; text-underline-offset: 4px; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
@@ -32,7 +31,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #lines { stroke: var(--fg); stroke-width: 1.2; fill: none; }
 
 /* words */
-#title, .cap { position: absolute; left: var(--edge); top: max(28px, 7vh); pointer-events: none; }
+.cap { position: absolute; left: var(--edge); top: max(60px, 7vh); pointer-events: none; }
 .cap, .lab { margin: 0; font-weight: 500; opacity: 0; }
 .cap { right: 20px; max-width: 17em; font-size: clamp(23px, 2.7vw, 36px); line-height: 1.22; text-wrap: balance; }
 .cap:not(.top) { top: auto; bottom: max(48px, 9vh); }
@@ -52,37 +51,39 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   100% { opacity: 0; transform: scale(0) rotate(60deg); }
 }
 
-/* the speaker */
-#key { position: absolute; right: clamp(8px, 2vw, 28px); bottom: clamp(8px, 2vw, 24px); width: 44px; height: 44px; padding: 9px; }
-#key svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-#key .horn { fill: currentColor; }
-#key .gap { stroke: var(--bg); stroke-width: 5; }
+/* speaker and play buttons */
+#controls { position: absolute; right: 12px; top: 12px; display: flex; gap: 8px; }
+#controls button { display: flex; align-items: center; gap: 4px; height: 40px; padding: 8px; border-radius: 99px; color: var(--ink); background: #2a2a2ecc; font-weight: 500; }
+#controls button:last-child { padding-right: 16px; }
+#controls svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#controls .solid { fill: currentColor; }
+#controls .gap { stroke: var(--bg); stroke-width: 5; }
 
 /* ═══════════ YOUR WRITING ═══════════ */
-#writing {
+.writing {
   --text: 20px;       /* size of the writing */
   --column: 680px;    /* width of the column */
   --overhang: 100px;  /* how far a wrapped photo pokes out past the column on a big screen */
-  max-width: calc(var(--column) + 48px); margin: 0 auto; padding: 16vh 24px 4vh;
+  max-width: calc(var(--column) + 48px); margin: 0 auto; padding: 12vh 24px 14vh;
   font: 400 var(--text)/1.62 Charter, Georgia, serif;
 }
-#writing::after { content: ""; display: block; clear: both; }
-#writing h2 { clear: both; margin: 2.6em 0 0.7em; font-size: clamp(22px, 2.6vw, 29px); line-height: 1.25; }
-#writing h2:first-child { margin-top: 0; }
-#writing p { margin: 0 0 1.35em; }
-#writing .poem { margin: 0 0 1.35em; white-space: pre-wrap; line-height: 1.5; }
-#writing blockquote { margin: 1.8em 0; padding: 0; font-size: 1.4em; line-height: 1.4; font-style: italic; text-wrap: balance; }
-#writing figure { clear: both; margin: 2em 0; }
-#writing img { display: block; width: 100%; height: auto; }
-#writing figcaption { margin-top: 10px; font: 400 15px/1.4 var(--sans); color: var(--soft); }
-#writing .wide { width: min(1040px, 100vw - 48px); margin-left: 50%; transform: translateX(-50%); }
+.writing::after { content: ""; display: block; clear: both; }
+.writing h2 { clear: both; margin: 2.6em 0 0.7em; font-size: clamp(22px, 2.6vw, 29px); line-height: 1.25; }
+.writing h2:first-child { margin-top: 0; }
+.writing p { margin: 0 0 1.35em; }
+.writing .poem { margin: 0 0 1.35em; white-space: pre-wrap; line-height: 1.5; }
+.writing blockquote { margin: 1.8em 0; padding: 0; font-size: 1.4em; line-height: 1.4; font-style: italic; text-wrap: balance; }
+.writing figure { clear: both; margin: 2em 0; }
+.writing img { display: block; width: 100%; height: auto; }
+.writing figcaption { margin-top: 10px; font: 400 15px/1.4 var(--sans); color: var(--soft); }
+.writing .wide { width: min(1040px, 100vw - 48px); margin-left: 50%; transform: translateX(-50%); }
 @media (min-width: 640px) { /* phones show wrapped photos full width instead */
-  #writing .left { float: left; width: 46%; margin: 0.4em 32px 1em 0; }
-  #writing .right { float: right; width: 46%; margin: 0.4em 0 1em 32px; }
+  .writing .left { float: left; width: 46%; margin: 0.4em 32px 1em 0; }
+  .writing .right { float: right; width: 46%; margin: 0.4em 0 1em 32px; }
 }
 @media (min-width: 940px) {
-  #writing .left { margin-left: calc(var(--overhang) * -1); width: calc(40% + var(--overhang)); }
-  #writing .right { margin-right: calc(var(--overhang) * -1); width: calc(40% + var(--overhang)); }
+  .writing .left { margin-left: calc(var(--overhang) * -1); width: calc(40% + var(--overhang)); }
+  .writing .right { margin-right: calc(var(--overhang) * -1); width: calc(40% + var(--overhang)); }
 }
 
 /* ═══════════ THE FRIDGE PHOTO AND ITS SPEC CARD ═══════════ */

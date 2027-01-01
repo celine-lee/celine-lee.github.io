@@ -1,4 +1,4 @@
-// The 3D film at the top of the page. You don't need this file to edit your writing.
+// The 3D film in the middle of the page. You don't need this file to edit your writing.
 //
 //   1. Things to edit      captions, camera moves, timing, outlines, sound
 //   2. Helpers             small maths
@@ -23,11 +23,11 @@
 // One shot cuts to the next, except for `finish`.
 const SHOTS = [
   { at: [0, 0.1], yaw: [1.12, 0.86], pitch: [0.13, 0.11], look: [[0.12, -0.02, 0], [0.08, -0.02, 0]],
-    w: [1.72, 1.6], d: [3.6, 3.3], blur: 0, key: [0.35, 1.1] },
+    w: [1.6, 1.5], d: [5, 4.6], blur: 0, key: [0.35, 1.1] },
   { at: [0.1, 0.215], long: 1.7, yaw: [-0.95, -0.35], pitch: [0.1, 0.2], look: [[-0.15, 0, 0], [0.05, 0, 0]],
     w: [1.6, 1.55], d: [2.7, 2.7], blur: 0.3, key: [1, 1], cap: 'Hand-rolled polymer clay body.' },
-  { at: [0.215, 0.335], yaw: [-0.45, 0.35], pitch: [0.62, 0.55], look: [[-1.05, 0.1, 0.05], [0.85, 0.22, 0.05]],
-    w: [0.55, 0.6], d: [1.5, 1.5], blur: 1, key: [1, 1], cap: 'Red watercolor finish.' },
+  { at: [0.215, 0.335], yaw: [-0.3, -0.1], pitch: [0.5, 0.62], look: [[0.1, 0.15, 0.05], [0.1, 0.2, 0.05]],
+    w: [1.05, 0.55], d: [1.9, 1.5], blur: 1, key: [1, 1], cap: 'Red watercolor finish.' },
   { at: [0.335, 0.4], yaw: [0.35, 0.05], pitch: [1.12, 1.3], look: [[0, 0, 0], [0, 0, 0]],
     w: [1.92, 1.86], d: [3.4, 3.4], blur: 0, key: [1, 1] },
   { at: [0.4, 0.46], long: 3.8, whip: [0.28, 0.44], finish: [0.64, 1], yaw: [4.13, 0.95], pitch: [0.3, 0.1],
@@ -68,14 +68,17 @@ const GLOW = {
 // volume = overall loudness, idle = purr when you stop scrolling (0 to 1), rev = how eagerly scrolling revs it.
 const ENGINE = { volume: 0.5, idle: 0.45, rev: 1 };
 
+// The play button scrolls through the whole film in this many seconds.
+const PLAY_SECONDS = 42;
+
 // The magnet being filmed. bend and side = curve of the body, r = thickness along it, blunt = how square the ends are,
-// folds = creases in the clay as [where, depth, slant], red = how heavily it is painted.
+// red = how heavily it is painted. knobs = the bumps all over it: how many, how wide they get, how far they stick out.
 const MAGNET = {
-  seed: 37, len: 3.3, blunt: 12, red: 0.02,
-  bend: x => 0.05 * Math.sin(x * 2.3 + 0.4) + 0.02 * x * x,
+  seed: 37, len: 3.3, blunt: 9, red: 0.05,
+  bend: x => 0.08 * Math.sin(x * 2.6 + 0.4) + 0.02 * x * x,
   side: x => 0.05 * Math.sin(x * 1.7),
-  r: x => 0.3 + 0.012 * Math.pow(Math.abs(x) / 1.6, 4) - 0.035 * Math.exp(-Math.pow((x - 1.05) / 0.2, 2)),
-  folds: [[-0.64, 0.08, 0.12], [0.66, 0.15, -0.1], [1.12, 0.12, 0.22]],
+  r: x => 0.28 + 0.02 * Math.sin(x * 5.2 + 1) - 0.022 * x * x,
+  knobs: [{ count: 60, wide: [0.16, 0.34], out: 0.3 }, { count: 260, wide: [0.06, 0.13], out: 0.2 }],
 };
 
 // The four on the fridge: centre x%, centre y%, width%, angle. Hovering one shows the spec card written in index.html.
@@ -157,20 +160,25 @@ function normals(P) {
   return N;
 }
 
+// how far the knobs push the surface out: each is a low mound, and the tallest wins, which leaves creases in between
+const KNOBS = MAGNET.knobs.map(({ count, wide, out }, layer) => [...Array(count)].map((_, i) => {
+  const random = n => hash(i, n, layer + MAGNET.seed), v = i * 2.39996 + random(1);
+  return { x: (((i + random(2)) / count) * 2 - 1) * MAGNET.len / 2, y: 0.3 * sin(v), z: 0.3 * cos(v), r: mix(...wide, random(3)), out };
+}));
+const knobbly = (x, y, z) => KNOBS.reduce((sum, layer) => sum + max(0, ...layer.map(k => {
+  const d = hypot(x - k.x, y - k.y, z - k.z) / k.r;
+  return d < 1 ? k.out * k.r * (1 - d * d) : 0;
+})), 0);
+
 const body = wrap((t, v) => {
   const M = MAGNET, s = lengthwise(t), x = (s * M.len) / 2, a = sin(v), b = cos(v);
   const middle = exp(-pow(abs(x) / 0.68, 3.2)); // 1 around the magnet, 0 towards the ends
   const taper = sqrt(max(0, 1 - pow(abs(s), M.blunt)));
-  let lumps = 1 + (1 - 0.45 * middle) * (
-    0.1 * noise(x * 2.1 + M.seed, b * 0.9, a * 0.9 + M.seed) +
-    0.06 * noise(x * 4.5 + M.seed, b * 2.2, a * 2.2) +
-    0.022 * noise(x * 11, b * 5 + M.seed, a * 5));
-  for (const [where, depth, slant] of M.folds) { // where the clay was wrapped and pinched
-    const q = x - where - slant * a + 0.05 * noise(b * 2, a * 2, where * 9);
-    lumps *= 1 - depth * exp(-pow(q / 0.045, 2)) + depth * 0.45 * exp(-pow((q + 0.09 * sign(where)) / 0.07, 2));
-  }
+  const wobble = 0.03 * noise(x * 7, a * 3, b * 3);
+  const low = 1 - 0.75 * middle * ease(clamp(0.6 - a)); // calmer round the slot
+  const lumps = 1 + 0.1 * noise(x * 2.1 + M.seed, b * 0.9, a * 0.9 + M.seed) + low * (3.4 * knobbly(x + wobble, 0.3 * a + wobble, 0.3 * b) - 0.19);
   const square = a < 0 ? mix(1, pow(pow(abs(a), 5) + pow(abs(b), 5), -1 / 5), middle) : 1; // squarer underneath, so the slot can sit low
-  let y = a * square * mix(M.r(x), a > 0 ? 0.405 : 0.365, middle) * taper * lumps + (M.bend(x) - M.bend(0) - 0.03) * (1 - middle);
+  let y = a * square * mix(M.r(x), a > 0 ? 0.35 : 0.365, middle) * taper * lumps + (M.bend(x) - M.bend(0) - 0.03) * (1 - middle);
   const z = b * square * mix(M.r(x), 0.3, middle) * taper * lumps + (M.side(x) - M.side(0)) * (1 - middle);
   const soft = 0.05;
   if (y < BASE + soft) y = BASE + soft * exp((y - BASE - soft) / soft); // sits flat where it meets the fridge
@@ -471,6 +479,12 @@ float slot(vec3 p) {
   return pow(q.x + q.y, 1. / 7.);
 }
 
+// the grainy crust: tilts the surface a little, differently at every speck
+vec3 grit(vec3 p) {
+  p *= 60.;
+  return (vec3(noise(p), noise(p + 9.), noise(p + 5.)) - .5) * .7;
+}
+
 // thin evenly spaced lines, w = weight
 float lines(float x, float w) {
   float f = fwidth(x);
@@ -513,14 +527,15 @@ void main() {
     float lift = .8 * fly;
     if (vEdge < mix(-1., .04 * lift, smoothstep(0., .04, lift) * (1. - smoothstep(.8, 1., vMelt))))
       discard;
-    vec3 q = vRest * vec3(7.5, 12., 12.) + 20.,
+    vec3 q = vRest * vec3(11., 14., 14.) + 20.,
          w = vec3(noise(q * 1.3), noise(q * 1.3 + 7.), noise(q * 1.3 + 13.)) - .5;
-    float n1 = noise(q * .42 + w * .8), n2 = noise(q * 1.35 + w * 1.5 + 3.), n3 = noise(q * 3.1 + w * 3. + 5.);
+    float n1 = noise(q * .42 + w * .8), n2 = noise(q * 1.35 + w * .7 + 3.), n3 = noise(q * 3.1 + w + 5.),
+          dust = noise(vRest * 100.) - .5;
     vec3 b = vRest + w * .075 + (vec3(n1) - .5) * .10;
     float fib = noise(vec3(b.x * 8., b.yz * 52.) + 9.),
           fine = noise(vec3(b.x * 22., b.yz * 120.)); // brush hairs, dragged along the length
     float up = smoothstep(-.34, .10, vRest.y + .10 * (n1 - .5)),
-          load = .5 + (n1 - .5) * .50 + (n2 - .5) * .40 + (n3 - .5) * .30 + (fib - .5) * .62 + (fine - .5) * .34 +
+          load = .5 + (n1 - .5) * .50 + (n2 - .5) * .40 + (n3 - .5) * .30 + (fib - .5) * .62 + (fine - .5) * .2 + dust * .36 +
                  red + .05 - (1. - up) * .20;
     float dense = smoothstep(.45, .57, load),
           wash = (.12 + .34 * n2 + .26 * fib) * mix(.35, 1., up); // loaded strokes over a thin wash
@@ -530,8 +545,8 @@ void main() {
     float fr = pow(1. - abs(dot(N, V)), 1.6);
     a = mix(a, mix(.62 + .34 * fr, .95, fly), vMelt);
     c = mix(c, vec3(.66, .02, .015), vMelt);
-    ro = mix(.66 - .12 * dense, .12, vMelt);
-    N = normalize(N + (vec3(fib, n3, fine) - .5) * .17 * (1. - vMelt));
+    ro = mix(.8, .12, vMelt);
+    N = normalize(N + ((vec3(fib, n3, fine) - .5) * .17 + grit(vRest)) * (1. - vMelt));
     spec = .06;
     sss = .4 * vMelt;
     inked = drawing && apart > .02 && vMelt < .5;
@@ -544,8 +559,7 @@ void main() {
       discard; // the slot really goes through
     float b = noise(vRest * 22.) + .5 * noise(vRest * 47.);
     c *= mix(.92 + .1 * b, 1., vMelt * .7);
-    N = normalize(N + (vec3(b, noise(vRest * 22. + 9.), noise(vRest * 22. + 5.)) - .6) * .07 * (1. - vMelt) *
-                          (cap ? 0. : 1.));
+    if (!cap) N = normalize(N + grit(vRest) * (1. - vMelt));
     sss = .3;
     ro = .62;
     spec = .035;
@@ -593,7 +607,7 @@ void main() {
     vec3 key1 = vec3(1., .95, .88) * key, L = normalize(vec3(sweep * .7 - vWorld.x * .35, 1.7, .75));
     float d = clamp((dot(N, L) + .18 + sss) / (1.18 + sss), 0., 1.),
           rim = pow(clamp(dot(N, normalize(vec3(0., .45, -1.))), 0., 1.), 1.3);
-    vec3 r = c * (d * d * key1 * 1.4 + rim * vec3(.45, .52, .66) * .8 + (.5 + .5 * N.y) * .045 + .03 + sss * .05);
+    vec3 r = c * (d * d * key1 * 1.4 + rim * vec3(.45, .52, .66) * .8 + (.5 + .5 * N.y) * .06 + .07 + sss * .08);
     float ao = mix(.45, 1., smoothstep(-.42, .05, vWorld.y));
     if (floorA > .01) r *= mix(1., ao, floorA);
     vec3 R = reflect(-V, N), e = studio(R, ro);
@@ -1009,7 +1023,7 @@ CAPTIONS.push({ el: add('p', 'cap top', 'Aluminum-reinforced chassis.', $('#caps
 
 const label = (text, className = 'lab') => add('p', className, text, $('#labs'));
 const SECTION = [ // text, the point it names, where the words go
-  ['Red watercolor', [-1.05, 0.205, 0.07], [-1.12, 0.86, 0.07]],
+  ['Red watercolor', [-1.05, 0.17, 0.07], [-1.12, 0.86, 0.07]],
   ['Clay body', [-0.02, 0.2, 0.07], [0, 0.86, 0.07]],
   ['Aluminum foil', [0.74, -0.158, 0.07], [1.12, 0.86, 0.07]],
   ['Magnet', [-0.2, -0.17, 0.07], [-0.6, -0.8, 0.07]],
@@ -1031,7 +1045,6 @@ function drawLabels(toScreen, high) {
   const line = (...points) => (ink += 'M' + points.map(p => p.map(v => v.toFixed(1))).join('L'));
   const dot = ([x, y]) => (ink += `M${(x - 2.5).toFixed(1)} ${y.toFixed(1)}a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0`);
 
-  show($('#title'), 1 - within(film, [0.05, 0.08]));
   for (const { el, at, second, leaves } of CAPTIONS) {
     const on = film >= at[0] && film < at[1];
     show(el, on ? ease(clamp((film - at[0]) / 0.01)) * (leaves ? 1 - within(film, leaves) : 1) : 0);
@@ -1135,19 +1148,22 @@ function motor(audio) {
 let audio, drive = () => {}, soundOn = false, revs = 0, lastY = scrollY, lastYaw = 0;
 const hush = () => drive(0, 0, 0.1);
 
-const soundButton = add('button', '', '', stage);
-soundButton.id = 'key';
-soundButton.type = 'button';
+const controls = add('div', '', '', stage);
+controls.id = 'controls';
+controls.addEventListener('pointerdown', e => e.stopPropagation()); // so a press doesn't grab the Cheeto
+const drawButton = (button, title, shapes) => {
+  button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${shapes}</svg>`;
+  button.title = title;
+  button.setAttribute('aria-label', title);
+};
+const soundButton = add('button', '', '', controls);
 function drawSoundButton() {
   const waves = soundOn
     ? '<path d="M15.2 9a4.2 4.2 0 0 1 0 6M17.8 6.4a8 8 0 0 1 0 11.2"/>'
     : '<path d="M15.2 9a4.2 4.2 0 0 1 0 6"/><path class="gap" d="M4.5 3.5l16 17"/><path d="M4.5 3.5l16 17"/>';
-  soundButton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="horn" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>${waves}</svg>`;
-  soundButton.title = `Turn sound ${soundOn ? 'off' : 'on'}`;
-  soundButton.setAttribute('aria-label', soundButton.title);
+  drawButton(soundButton, `Turn sound ${soundOn ? 'off' : 'on'}`, `<path class="solid" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>${waves}`);
 }
 drawSoundButton();
-soundButton.addEventListener('pointerdown', e => e.stopPropagation()); // so a press doesn't grab the Cheeto
 soundButton.onclick = () => {
   soundOn = !soundOn;
   drawSoundButton();
@@ -1188,12 +1204,36 @@ function readScroll() {
   }
 }
 
+// The play button scrolls for you, until you scroll, press a key or grab the Cheeto.
+const playButton = add('button', '', '', controls);
+let playing = false, playhead = 0; // playhead = the page's scroll position, kept here because browsers round theirs
+function play(on) {
+  playing = on;
+  playhead = scrollY;
+  drawButton(playButton, on ? 'Pause' : 'Play', `<path class="solid" d="${on ? 'M7.5 5.5h2.5v13H7.5zM14 5.5h2.5v13H14z' : 'M8 5.5v13l10.5-6.5z'}"/>`);
+  playButton.append(on ? 'Pause' : 'Play');
+}
+play(false);
+playButton.onclick = () => {
+  if (!playing && goal > 0.99) scroller.scrollIntoView({ behavior: 'instant' }); // at the end: start again
+  play(!playing);
+};
+for (const type of ['wheel', 'pointerdown', 'keydown']) {
+  addEventListener(type, e => { if (playing && (type == 'wheel' || !controls.contains(e.target))) play(false); }, { passive: true, capture: true });
+}
+function autoScroll(dt) {
+  playhead += ((scroller.offsetHeight - innerHeight) * dt) / (PLAY_SECONDS * 1000);
+  scrollTo({ top: playhead, behavior: 'instant' });
+  if (goal > 0.9999) play(false);
+}
+
 // film shots cut; the camera glides only inside a shot. -1 = the drawing onwards, and the shot that glides into it.
 const shotAt = x => SHOTS.findIndex(s => x < s.at[1] && !s.finish);
 
 function frame(time) {
   const dt = min(50, time - lastTime || 16);
   lastTime = time;
+  if (playing) autoScroll(dt);
   film = still || shotAt(film) != shotAt(goal) ? goal : film + (goal - film) * (1 - exp(-dt / 110));
   if (abs(goal - film) < 1e-5) film = goal;
   if (!drag) { // spin on, slow down, and settle facing the camera again
@@ -1244,12 +1284,7 @@ if (gl) {
     drag = { x: e.clientX, y: e.clientY, t: e.timeStamp };
   });
   for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, () => (drag = null));
-} else {
-  scroller.style.height = 'auto';
-  stage.style.height = '40vh';
-  soundButton.remove();
-  add('p', '', 'This browser can’t show 3D. The finished magnets are below.', $('#title'));
-}
+} else scroller.remove(); // no 3D in this browser: the writing simply carries on
 
 /* ═══════════ 10. SPEC CARD ═══════════ */
 // Hover, tap or tab to a magnet in the fridge photo to see its card.
